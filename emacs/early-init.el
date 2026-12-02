@@ -17,7 +17,13 @@
 ;;;; Frame appearance
 
 ;; Request a frame without window-manager decorations.
-(add-to-list 'default-frame-alist '(undecorated . t))
+
+(defun my/undecorate-frame (&optional frame)
+  (set-frame-parameter (or frame (selected-frame)) 'undecorated t))
+
+(add-hook 'emacs-startup-hook #'my/undecorate-frame)
+(add-hook 'after-make-frame-functions #'my/undecorate-frame)
+(add-hook 'server-after-make-frame-hook #'my/undecorate-frame)
 
 ;; Make the frame background, but not its text, partly transparent.
 ;; `alpha-background' requires Emacs 29 or later.
