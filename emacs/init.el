@@ -82,15 +82,31 @@
 ;; Move deleted files to the operating system's trash.
 (setq delete-by-moving-to-trash t)
 
-;; M-q fills the paragraph; pressing it again straight away joins the
-;; paragraph back into a single line.  Works on the region when one is active.
-(use-package unfill
-  :bind ([remap fill-paragraph] . unfill-toggle))
+(defun my/fill-or-unfill ()
+  "Fill the paragraph, or join it into one line when repeated.
+The first call fills like `fill-paragraph', using the major mode's fill
+rules.  Calling it again straight away fills with an unlimited
+`fill-column', which joins the paragraph into a single line.  A third
+call fills again.  Operates on the region when one is active."
+  (interactive)
+  (let ((deactivate-mark nil)
+        (fill-column (if (eq last-command this-command)
+                         (progn
+                           ;; Make the next call fill again.
+                           (setq this-command nil)
+                           most-positive-fixnum)
+                       fill-column)))
+    (call-interactively #'fill-paragraph)))
 
-;; Org binds M-q directly to `org-fill-paragraph'.  `unfill-toggle' still
+;; M-q fills; pressing it again straight away unfills.  Emacs 31's built-in
+;; `unfill-paragraph' is not used: it does not follow Org's fill rules and
+;; is missing from older versions.
+(global-set-key [remap fill-paragraph] #'my/fill-or-unfill)
+
+;; Org binds M-q directly to `org-fill-paragraph'.  The command above still
 ;; fills with Org's rules, since Org sets it as `fill-paragraph-function'.
 (with-eval-after-load 'org
-  (define-key org-mode-map (kbd "M-q") #'unfill-toggle))
+  (define-key org-mode-map (kbd "M-q") #'my/fill-or-unfill))
 
 ;; Switch to the next window with Ctrl+Tab.
 (global-set-key (kbd "C-<tab>") #'other-window)
@@ -116,30 +132,22 @@
 
 (use-package groovy-mode)
 
-(use-package yaml-mode)
-
-(use-package json-mode
-  :hook
-  (json-mode . my/json-mode-setup))
-
-(defun my/json-mode-setup ()
-  "Use two-space indentation in JSON buffers."
-  (setq-local tab-width 2)
-  (setq-local js-indent-level 2))
-
 (use-package kotlin-mode)
 
 ;;;; Tree-sitter
 
-;; Use tree-sitter modes for JavaScript, TypeScript, TSX, CSS and HTML, and
-;; offer to install a missing grammar the first time one is needed.
+;; Use tree-sitter modes for JavaScript, TypeScript, TSX, CSS, HTML, JSON and
+;; YAML, and offer to install a missing grammar the first time one is needed.
+;; JSON and YAML use the built-in `json-ts-mode' (2-space indentation by
+;; default) and `yaml-ts-mode' instead of third-party packages.
 (if (>= emacs-major-version 31)
     ;; Built in since Emacs 31.  `setopt' rather than `setq' is required:
     ;; `treesit-enabled-modes' only takes effect through its custom setter.
     ;; Grammars are installed from versions pinned by Emacs, so they match
     ;; the tree-sitter ABI this Emacs supports.
     (setopt treesit-enabled-modes '(js-ts-mode typescript-ts-mode tsx-ts-mode
-                                    css-ts-mode mhtml-ts-mode)
+                                    css-ts-mode mhtml-ts-mode
+                                    json-ts-mode yaml-ts-mode)
             treesit-auto-install-grammar 'ask)
   ;; Older Emacs versions need the third-party treesit-auto package.  It sits
   ;; inside this branch because use-package's `:if' does not stop `:ensure'
@@ -148,8 +156,9 @@
     :custom
     (treesit-auto-install 'prompt)
     :config
-    (setq treesit-auto-langs '(javascript typescript tsx css html))
-    (treesit-auto-add-to-auto-mode-alist '(javascript typescript tsx css html))
+    (setq treesit-auto-langs '(javascript typescript tsx css html json yaml))
+    (treesit-auto-add-to-auto-mode-alist
+     '(javascript typescript tsx css html json yaml))
     (global-treesit-auto-mode)))
 
 ;;;; LSP
@@ -160,7 +169,7 @@
 (use-package lsp-mode
   :commands (lsp lsp-deferred)
   :hook (((js-ts-mode typescript-ts-mode tsx-ts-mode css-ts-mode
-           json-mode kotlin-mode groovy-mode dart-mode)
+           json-ts-mode kotlin-mode groovy-mode dart-mode)
           . lsp-deferred)
          (lsp-mode . lsp-enable-which-key-integration))
   :custom
