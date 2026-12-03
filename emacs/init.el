@@ -129,13 +129,28 @@
 
 (use-package kotlin-mode)
 
-(use-package treesit-auto
-  :custom
-  (treesit-auto-install 'prompt)
-  :config
-  (setq treesit-auto-langs '(javascript typescript tsx css html))
-  (treesit-auto-add-to-auto-mode-alist '(javascript typescript tsx css html))
-  (global-treesit-auto-mode))
+;;;; Tree-sitter
+
+;; Use tree-sitter modes for JavaScript, TypeScript, TSX, CSS and HTML, and
+;; offer to install a missing grammar the first time one is needed.
+(if (>= emacs-major-version 31)
+    ;; Built in since Emacs 31.  `setopt' rather than `setq' is required:
+    ;; `treesit-enabled-modes' only takes effect through its custom setter.
+    ;; Grammars are installed from versions pinned by Emacs, so they match
+    ;; the tree-sitter ABI this Emacs supports.
+    (setopt treesit-enabled-modes '(js-ts-mode typescript-ts-mode tsx-ts-mode
+                                    css-ts-mode mhtml-ts-mode)
+            treesit-auto-install-grammar 'ask)
+  ;; Older Emacs versions need the third-party treesit-auto package.  It sits
+  ;; inside this branch because use-package's `:if' does not stop `:ensure'
+  ;; from installing the package.
+  (use-package treesit-auto
+    :custom
+    (treesit-auto-install 'prompt)
+    :config
+    (setq treesit-auto-langs '(javascript typescript tsx css html))
+    (treesit-auto-add-to-auto-mode-alist '(javascript typescript tsx css html))
+    (global-treesit-auto-mode)))
 
 ;;;; LSP
 
