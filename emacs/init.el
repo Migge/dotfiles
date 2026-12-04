@@ -148,9 +148,12 @@ call fills again.  Operates on the region when one is active."
 ;; Show file-type icons in Dired, drawn from a Nerd Font like the devicons
 ;; setup in ranger.  Use the Nerd Font that Alacritty also relies on, instead
 ;; of downloading nerd-icons' default font with M-x nerd-icons-install-fonts.
+;; The plain variant rather than "Mono": Mono shrinks each icon to fit one
+;; character cell, while the plain variant draws it about half as large again
+;; into the gap after it, keeping columns aligned and line height unchanged.
 (use-package nerd-icons
   :custom
-  (nerd-icons-font-family "SauceCodePro Nerd Font Mono"))
+  (nerd-icons-font-family "SauceCodePro Nerd Font"))
 
 (use-package nerd-icons-dired
   :hook (dired-mode . nerd-icons-dired-mode))
