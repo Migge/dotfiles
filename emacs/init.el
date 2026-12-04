@@ -128,6 +128,16 @@ call fills again.  Operates on the region when one is active."
 
 (add-hook 'dired-mode-hook #'dired-hide-details-mode)
 
+;; Show file-type icons in Dired, drawn from a Nerd Font like the devicons
+;; setup in ranger.  Use the Nerd Font that Alacritty also relies on, instead
+;; of downloading nerd-icons' default font with M-x nerd-icons-install-fonts.
+(use-package nerd-icons
+  :custom
+  (nerd-icons-font-family "SauceCodePro Nerd Font Mono"))
+
+(use-package nerd-icons-dired
+  :hook (dired-mode . nerd-icons-dired-mode))
+
 ;;;; Programming modes
 
 (use-package groovy-mode)
