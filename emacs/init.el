@@ -124,6 +124,20 @@ call fills again.  Operates on the region when one is active."
   :init
   (marginalia-mode 1))
 
+;; Remember minibuffer history across restarts.  Vertico also uses it to list
+;; recently chosen candidates first.
+(savehist-mode 1)
+
+;; Match space-separated words in any order, so "buf kill" finds
+;; `kill-buffer'.  File names try `partial-completion' first, so a path such
+;; as ~/dotf/ema/ini expands to ~/dotfiles/emacs/init.el; on Emacs 31, the
+;; leading wildcard also lets each path component match anywhere in a name.
+(use-package orderless
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-pcm-leading-wildcard t))
+
 ;;;; Dired
 
 (add-hook 'dired-mode-hook #'dired-hide-details-mode)
