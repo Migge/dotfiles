@@ -120,7 +120,10 @@ call fills again.  Operates on the region when one is active."
   :hook
   (rfn-eshadow-update-overlay . vertico-directory-tidy))
 
+;; M-A in the minibuffer switches between detailed and minimal annotations.
 (use-package marginalia
+  :bind (:map minibuffer-local-map
+              ("M-A" . marginalia-cycle))
   :init
   (marginalia-mode 1))
 
