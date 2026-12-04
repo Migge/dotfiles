@@ -138,6 +138,20 @@ call fills again.  Operates on the region when one is active."
 (use-package nerd-icons-dired
   :hook (dired-mode . nerd-icons-dired-mode))
 
+;; The same icons next to candidates in the minibuffer, such as files in
+;; C-x C-f and buffers in C-x b.
+(use-package nerd-icons-completion
+  :after marginalia
+  :config
+  (nerd-icons-completion-mode 1)
+  (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup))
+
+;; The same icons in Treemacs, applied once Treemacs is first opened.
+(use-package treemacs-nerd-icons
+  :after treemacs
+  :config
+  (treemacs-load-theme "nerd-icons"))
+
 ;;;; Programming modes
 
 (use-package groovy-mode)
